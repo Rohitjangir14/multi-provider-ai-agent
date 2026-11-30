@@ -17,4 +17,10 @@ aiagent config
 
 Install the optional `providers` dependencies for live requests. Provide your own provider API keys through environment variables, such as `OPENAI_API_KEY`, and pass a model you can access. Install the `knowledge` extra for semantic search. It may download an embedding model when first used.
 
-The release smoke check exercises configuration, the CLI, and provider dispatch with a local fake provider. It uses an isolated store. Live provider requests and model retrieval have separate setup requirements.
+## Offline demo
+
+From the repository root, run the offline example after installation.
+
+    python examples/offline_demo.py
+
+The demo checks the CLI, request metrics, and dispatch through a local test provider. It uses a temporary configuration directory and makes no API calls.

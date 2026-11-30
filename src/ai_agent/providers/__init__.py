@@ -1,5 +1,5 @@
 """Provider factory for creating and managing AI providers."""
-from typing import Dict, Type, Optional, List
+from typing import Any, Dict, List, Type, Union
 from importlib import import_module
 import logging
 
@@ -12,7 +12,7 @@ class ProviderFactory:
     """Factory class for creating and managing AI providers."""
     
     # Built-in providers mapping
-    PROVIDERS = {
+    PROVIDERS: Dict[str, Union[str, Type[BaseProvider]]] = {
         'openai': 'ai_agent.providers.openai.OpenAIProvider',
         'deepseek': 'ai_agent.providers.deepseek.DeepSeekProvider',
         'anthropic': 'ai_agent.providers.anthropic.AnthropicProvider',
@@ -37,7 +37,9 @@ class ProviderFactory:
         if name in cls.PROVIDERS:
             raise ValueError(f"Provider '{name}' is already registered")
             
-        cls.PROVIDERS[name] = f"{provider_class.__module__}.{provider_class.__name__}"
+        if not isinstance(provider_class, type) or not issubclass(provider_class, BaseProvider):
+            raise TypeError(f"Provider {name} must be a subclass of BaseProvider")
+        cls.PROVIDERS[name] = provider_class
         logger.info(f"Registered provider: {name} -> {cls.PROVIDERS[name]}")
     
     @classmethod
@@ -59,7 +61,10 @@ class ProviderFactory:
         if name not in cls.PROVIDERS:
             raise ProviderError(f"Provider '{name}' not found. Available providers: {', '.join(cls.PROVIDERS.keys())}")
         
-        module_path, class_name = cls.PROVIDERS[name].rsplit('.', 1)
+        registration = cls.PROVIDERS[name]
+        if not isinstance(registration, str):
+            return registration
+        module_path, class_name = registration.rsplit('.', 1)
         
         try:
             module = import_module(module_path)
